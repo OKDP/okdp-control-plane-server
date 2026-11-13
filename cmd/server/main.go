@@ -132,6 +132,7 @@ func main() {
 	// the label okdp.io/project, committed to git in git mode)
 	projectService := service.NewDefaultProjectService(state.projects)
 	projectHandler := handlers.NewProjectHandler(projectService)
+	memberHandler := handlers.NewMemberHandler(service.NewDefaultMemberService(repository.NewMemberRepository(callerTypedClient)))
 
 	// Context repository (shared by capabilities, catalog and Spark)
 	contextRepo := state.context
@@ -201,7 +202,7 @@ func main() {
 
 	verifier := buildTokenVerifier(appCtx, cfg, contextRepo)
 
-	r := router.SetupRouter(cfg, verifier, appCtx, capabilitiesHandler, projectHandler, identityHandler, secretStoreHandler, externalSecretHandler, serviceHandler, sparkHandler, connectionHandler)
+	r := router.SetupRouter(cfg, verifier, appCtx, capabilitiesHandler, projectHandler, identityHandler, secretStoreHandler, externalSecretHandler, serviceHandler, sparkHandler, connectionHandler, memberHandler)
 
 	// Start Server
 	//
