@@ -30,6 +30,7 @@ type Verifier interface {
 type Identity struct {
 	Subject  string
 	Username string
+	Email    string
 	Groups   []string
 }
 
@@ -121,7 +122,7 @@ func (v *oidcVerifier) Verify(ctx context.Context, rawToken string) (*Identity, 
 	if err != nil {
 		return nil, err
 	}
-	return &Identity{Subject: token.Subject, Username: username, Groups: groups}, nil
+	return &Identity{Subject: token.Subject, Username: username, Email: claims.Email, Groups: groups}, nil
 }
 
 // groups reads the groups claim, a list or a single string depending on the
