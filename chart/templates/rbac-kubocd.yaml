@@ -66,7 +66,7 @@ metadata:
 rules:
   - apiGroups: ["kubocd.kubotal.io"]
     resources: ["contexts"]
-    verbs: ["get", "list", "watch", "update", "patch"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
   - apiGroups: ["kubocd.kubotal.io"]
     resources: ["clusterconnections"]
     verbs: ["create", "update", "patch", "delete"]
