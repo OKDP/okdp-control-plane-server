@@ -5,6 +5,13 @@
 # The server acts for itself only to read the platform, list projects and
 # clean up OIDC clients (okdp-control-plane). Everything a console user asks
 # for is sent to the API server as that user, through impersonation.
+#
+# In git mode the server commits projects, Releases, Contexts, Connections,
+# SecretStores and ExternalSecrets to git, and Flux applies them with its own
+# ServiceAccount (gitops-sync.yaml).
+{{- include "okdp-control-plane-server.validate" . }}
+{{- $git := eq (include "okdp-control-plane-server.persistenceMode" .) "git" }}
+{{- $sync := include "okdp-control-plane-server.gitSync" . }}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -53,6 +60,29 @@ rules:
   - apiGroups: [""]
     resources: ["secrets"]
     verbs: ["get"]
+{{- if $git }}
+---
+# In git mode, CredentialsReaper runs in the background (without a caller) to
+# delete orphaned credentials Secrets once Flux has removed every Connection
+# and SecretStore that referenced them.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "okdp-control-plane-server.fullname" . }}-gitops-reaper
+  labels:
+    {{- include "okdp-control-plane-server.labels" . | nindent 4 }}
+    okdp.io/aggregate-to-control-plane: "true"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["list", "delete"]
+  - apiGroups: ["kubocd.kubotal.io"]
+    resources: ["connections"]
+    verbs: ["list"]
+  - apiGroups: ["external-secrets.io"]
+    resources: ["secretstores"]
+    verbs: ["list"]
+{{- end }}
 ---
 # Roles given to console users. A project role is granted by a RoleBinding in
 # the project namespace.
@@ -221,3 +251,51 @@ rules:
   - apiGroups: [""]
     resources: ["namespaces"]
     verbs: ["list", "watch", "create"]
+{{- if not (and $git (eq $sync "none")) }}
+---
+# The Flux objects named after the release, in its namespace. Git mode reads
+# both and patches the GitRepository (reconcile request). Kubernetes mode
+# only reads and deletes them at startup, after a switch back from git.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "okdp-control-plane-server.fullname" . }}-gitops-sync
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "okdp-control-plane-server.labels" . | nindent 4 }}
+# list and watch are authorized by name because the server always selects
+# metadata.name.
+rules:
+  - apiGroups: ["source.toolkit.fluxcd.io"]
+    resources: ["gitrepositories"]
+    resourceNames: [{{ include "okdp-control-plane-server.fullname" . | quote }}]
+    {{- if $git }}
+    verbs: ["get", "list", "watch", "patch"]
+    {{- else }}
+    verbs: ["get", "delete"]
+    {{- end }}
+  - apiGroups: ["kustomize.toolkit.fluxcd.io"]
+    resources: ["kustomizations"]
+    resourceNames: [{{ include "okdp-control-plane-server.fullname" . | quote }}]
+    {{- if $git }}
+    verbs: ["get", "list", "watch"]
+    {{- else }}
+    verbs: ["get", "delete"]
+    {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "okdp-control-plane-server.fullname" . }}-gitops-sync
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "okdp-control-plane-server.labels" . | nindent 4 }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "okdp-control-plane-server.fullname" . }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: Role
+  name: {{ include "okdp-control-plane-server.fullname" . }}-gitops-sync
+  apiGroup: rbac.authorization.k8s.io
+{{- end }}

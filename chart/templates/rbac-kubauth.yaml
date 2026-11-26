@@ -1,4 +1,5 @@
 # kubauth: local users and groups, and the OIDC clients of deployed services.
+{{- $git := eq (include "okdp-control-plane-server.persistenceMode" .) "git" }}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -7,10 +8,14 @@ metadata:
     {{- include "okdp-control-plane-server.labels" . | nindent 4 }}
     okdp.io/aggregate-to-control-plane: "true"
 rules:
-  # A deleted service takes its OIDC client with it.
+  # A deleted service takes its OIDC client with it in kubernetes mode.
   - apiGroups: ["kubauth.kubotal.io"]
     resources: ["oidcclients"]
+    {{- if $git }}
+    verbs: ["get"]
+    {{- else }}
     verbs: ["get", "delete"]
+    {{- end }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole

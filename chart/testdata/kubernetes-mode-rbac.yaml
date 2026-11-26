@@ -1,0 +1,49 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: okdp-okdp-control-plane-server
+aggregationRule:
+  clusterRoleSelectors:
+    - matchLabels:
+        okdp.io/aggregate-to-control-plane: "true"
+rules: []
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: okdp-aggregate-to-control-plane
+  labels:
+    okdp.io/aggregate-to-control-plane: "true"
+rules:
+  - apiGroups: [""]
+    resources: ["users", "groups"]
+    verbs: ["impersonate"]
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: okdp-kubauth-control-plane
+  labels:
+    okdp.io/aggregate-to-control-plane: "true"
+rules:
+  - apiGroups: ["kubauth.kubotal.io"]
+    resources: ["oidcclients"]
+    verbs: ["get", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: okdp-kubocd-control-plane
+  labels:
+    okdp.io/aggregate-to-control-plane: "true"
+rules:
+  - apiGroups: ["kubocd.kubotal.io"]
+    resources: ["contexts"]
+    verbs: ["get", "list", "watch"]
