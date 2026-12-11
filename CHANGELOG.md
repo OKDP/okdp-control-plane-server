@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.11.0](https://github.com/OKDP/okdp-control-plane-server/compare/v0.10.0...v0.11.0) (2026-12-11)
+
+
+### Features
+
+* **auth:** impersonate the caller on every Kubernetes call ([f4350fb](https://github.com/OKDP/okdp-control-plane-server/commit/f4350fb904e2d9a6db5ad04ff3a4bdd94cc55d27))
+* **chart:** add GitOps mode config, hardened pod, and Flux sync RBAC ([ef2cd74](https://github.com/OKDP/okdp-control-plane-server/commit/ef2cd74d0c61133edf666cdfc186e11b0fa813b6))
+* **gitops:** add Context split and Git-backed KuboCD persistence ([a7e4ace](https://github.com/OKDP/okdp-control-plane-server/commit/a7e4ace05c62ede757eff31ea0f0b139226f4c6c))
+* **gitops:** add Git desired-state store and Flux sync adapter ([c766499](https://github.com/OKDP/okdp-control-plane-server/commit/c76649983887f86c16136ba97dc3a6713e67bd5e))
+* **members:** manage project members from the API ([0ba688f](https://github.com/OKDP/okdp-control-plane-server/commit/0ba688ff45cafb79a39bbf624a6b232dce393740))
+
+
+### Bug Fixes
+
+* keep a service Installing until its pods are ready ([7385bda](https://github.com/OKDP/okdp-control-plane-server/commit/7385bdae38492574ad1d97a11ee4348dce89147e))
+* resolve Open URL for custom instance names ([bdbf0a5](https://github.com/OKDP/okdp-control-plane-server/commit/bdbf0a59595e31188704f51de67c982caa06244c))
+* **secret-stores:** report the actual provider of each store ([dd63157](https://github.com/OKDP/okdp-control-plane-server/commit/dd63157737d5ab71815bb00e3cf34387e55a50fd))
+
+
+### Documentation
+
+* **gitops:** update OpenAPI spec, README, and architecture notes ([9ebb76a](https://github.com/OKDP/okdp-control-plane-server/commit/9ebb76ac77f2f59235724b5b3b8f01f1f009a9c4))
+
 ## [0.10.0](https://github.com/OKDP/okdp-control-plane-server/compare/v0.9.0...v0.10.0) (2026-10-09)
 
 
